@@ -1,0 +1,24 @@
+{
+  "name": "bolsillo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bolsillo — control de gastos e ingresos personales, offline.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/build-sw.mjs",
+    "preview": "serve out -l 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "serve": "14.2.4",
+    "typescript": "5.8.3"
+  }
+}
