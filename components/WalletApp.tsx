@@ -12,7 +12,7 @@ import { useToast } from "@/components/providers/ToastProvider";
 import { useWallet } from "@/components/providers/WalletProvider";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { formatMoney } from "@/lib/format";
-import { maybeNotifyBudget } from "@/lib/notifications";
+import { maybeNotifyBudget, notificationPermission, requestAlertsPermission } from "@/lib/notifications";
 import { resetBudgetAlertIfBelow } from "@/lib/storage";
 import type { Movement, NewMovement } from "@/lib/types";
 
@@ -36,7 +36,13 @@ export function WalletApp() {
     });
 
     if (isExpense) {
-      void maybeNotifyBudget(metrics.expenses + movement.amount, wallet.budget);
+      // The permission prompt needs a user gesture, and submitting the form is
+      // one. Requesting it here means budget alerts work even if the header
+      // button was never used; if it is already granted this is a no-op.
+      const permission = notificationPermission();
+      const ready =
+        permission === "default" ? requestAlertsPermission() : Promise.resolve(permission);
+      void ready.then(() => maybeNotifyBudget(metrics.expenses + movement.amount, wallet.budget));
     }
   };
 

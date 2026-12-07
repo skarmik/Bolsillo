@@ -91,7 +91,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     return {
       income,
       expenses,
-      balance: income - expenses,
+      balance: wallet.budget + income - expenses,
       remaining: wallet.budget - expenses,
       budgetUsage,
       budgetLevel: budgetUsage >= 100 ? "over" : budgetUsage >= 80 ? "warning" : "calm",

@@ -103,27 +103,18 @@ export function getBudgetLevel(expenses: number, budget: number): 0 | 80 | 100 {
   return 0;
 }
 
-export function claimBudgetAlert(
-  expenses: number,
-  budget: number,
-  { force = false }: { force?: boolean } = {},
-): 0 | 80 | 100 {
-  const level = getBudgetLevel(expenses, budget);
+export function getClaimedAlertLevel(): 0 | 80 | 100 {
   const memory = readAlertMemory();
+  return memory ? memory.level : 0;
+}
 
-  if (level === 0) {
-    if (memory) window.localStorage.removeItem(ALERT_KEY);
-    return 0;
-  }
-
-  if (!force && memory && memory.level >= level) return 0;
-
+export function persistBudgetAlert(level: 80 | 100): void {
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(ALERT_KEY, JSON.stringify({ level } satisfies AlertMemory));
   } catch {
     // If storage fails we still show the alert once for this session.
   }
-  return level;
 }
 
 export function resetBudgetAlert(): void {

@@ -1,5 +1,10 @@
 import { formatMoney } from "./format";
-import { getBudgetLevel, claimBudgetAlert, resetBudgetAlertIfBelow } from "./storage";
+import {
+  getBudgetLevel,
+  getClaimedAlertLevel,
+  persistBudgetAlert,
+  resetBudgetAlertIfBelow,
+} from "./storage";
 
 export type NotificationSupport = "supported" | "unsupported";
 
@@ -34,9 +39,15 @@ type NativeNotificationOptions = {
 async function serviceWorkerRegistration(): Promise<ServiceWorkerRegistration | null> {
   if (!("serviceWorker" in navigator)) return null;
   try {
+    const existing = await navigator.serviceWorker.getRegistration();
+    if (existing?.active) return existing;
+  } catch {
+    // Ignore and fall through to `ready`.
+  }
+  try {
     return await Promise.race([
       navigator.serviceWorker.ready,
-      new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 1800)),
+      new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 3000)),
     ]);
   } catch {
     return null;
@@ -93,8 +104,8 @@ export async function maybeNotifyBudget(
     return "skipped";
   }
 
-  const claimed = claimBudgetAlert(expenses, budget, { force });
-  if (!claimed) return "skipped";
+  const claimed = getClaimedAlertLevel();
+  if (!force && claimed >= level) return "skipped";
 
   const percentage = Math.round((expenses / budget) * 100);
   const isOver = level === 100;
@@ -109,6 +120,10 @@ export async function maybeNotifyBudget(
     tag: "bolsillo-presupuesto",
     renotify: true,
   });
+
+  // Only remember the alert once it actually reached the system, so a failed
+  // attempt can be retried on the next movement instead of being lost forever.
+  if (shown) persistBudgetAlert(level);
 
   return shown ? "shown" : "skipped";
 }
